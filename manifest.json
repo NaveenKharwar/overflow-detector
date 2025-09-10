@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "Overflow Detector",
+  "version": "1.0.0",
+  "description": "Identify and fix horizontal overflow issues on web pages with visual highlighting and detailed reporting",
+  "author": "Naveen Kharwar",
+  "homepage_url": "https://github.com/NaveenKharwar/overflow-detector",
+
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+
+  "action": {
+    "default_title": "Overflow Detector",
+    "default_popup": "popup.html"
+  },
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/*"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+
+  "externally_connectable": {
+    "matches": ["*://localhost/*", "https://github.com/NaveenKharwar/overflow-detector/*"]
+  },
+
+  "minimum_chrome_version": "88"
+}

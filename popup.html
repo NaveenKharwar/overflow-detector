@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Overflow Detector</title>
+  <style>
+    :root {
+      --background: 0 0% 100%;
+      --foreground: 240 10% 3.9%;
+      --card: 0 0% 100%;
+      --card-foreground: 240 10% 3.9%;
+      --popover: 0 0% 100%;
+      --popover-foreground: 240 10% 3.9%;
+      --primary: 221.2 83.2% 53.3%;
+      --primary-foreground: 210 40% 98%;
+      --secondary: 210 40% 96%;
+      --secondary-foreground: 222.2 84% 4.9%;
+      --muted: 210 40% 96%;
+      --muted-foreground: 215.4 16.3% 46.9%;
+      --accent: 210 40% 96%;
+      --accent-foreground: 222.2 84% 4.9%;
+      --destructive: 0 84.2% 60.2%;
+      --destructive-foreground: 210 40% 98%;
+      --border: 214.3 31.8% 91.4%;
+      --input: 214.3 31.8% 91.4%;
+      --ring: 221.2 83.2% 53.3%;
+      --radius: 0.5rem;
+      --element-tag: 0 72% 51%;
+      --pseudo-tag: 25 95% 53%;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border: 0 solid hsl(var(--border));
+    }
+
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      background: hsl(var(--background));
+      color: hsl(var(--foreground));
+      padding: 1rem;
+      width: 380px;
+      line-height: 1.5;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      font-size: 1.125rem;
+      color: hsl(var(--primary));
+    }
+
+    .logo-icon {
+      width: 1.5rem;
+      height: 1.5rem;
+      background: hsl(var(--primary));
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      outline: none;
+      cursor: pointer;
+      padding: 0.625rem 1rem;
+    }
+
+    #checkBtn {
+      background: hsl(var(--primary));
+      color: hsl(var(--primary-foreground));
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    }
+
+    #checkBtn:hover {
+      background: hsl(var(--primary) / 0.9);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    #clearBtn {
+      background: transparent;
+      color: hsl(var(--muted-foreground));
+      border: 1px solid hsl(var(--border));
+    }
+
+    #clearBtn:hover {
+      background: hsl(var(--accent));
+      color: hsl(var(--accent-foreground));
+    }
+
+    .scrollable {
+      max-height: 320px;
+      overflow-y: auto;
+      margin-top: 0.5rem;
+    }
+
+    .card {
+      background: hsl(var(--card));
+      color: hsl(var(--card-foreground));
+      border-radius: var(--radius);
+      border: 1px solid hsl(var(--border));
+      padding: 0.875rem;
+      margin-bottom: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    }
+
+    .card:hover {
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      transform: translateY(-1px);
+      border-color: hsl(var(--primary) / 0.5);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.5rem;
+    }
+
+    .selector {
+      font-weight: 500;
+      color: hsl(var(--foreground));
+      word-break: break-word;
+      flex: 1;
+      margin-right: 0.5rem;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.8125rem;
+    }
+
+    .tag {
+      padding: 0.125rem 0.5rem;
+      border-radius: calc(var(--radius) - 2px);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: white;
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+    }
+
+    .element-tag {
+      background: hsl(var(--element-tag));
+    }
+
+    .pseudo-tag {
+      background: hsl(var(--pseudo-tag));
+    }
+
+    .reason {
+      font-size: 0.8125rem;
+      color: hsl(var(--muted-foreground));
+      line-height: 1.4;
+      background: hsl(var(--muted) / 0.5);
+      padding: 0.5rem 0.75rem;
+      border-radius: calc(var(--radius) - 2px);
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: hsl(var(--muted-foreground));
+      font-size: 0.875rem;
+    }
+
+    .footer {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid hsl(var(--border));
+      font-size: 0.75rem;
+      color: hsl(var(--muted-foreground));
+      text-align: center;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .footer-link {
+      color: hsl(var(--muted-foreground));
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-link:hover {
+      color: hsl(var(--primary));
+      text-decoration: underline;
+    }
+
+    /* Scrollbar styling */
+    .scrollable::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .scrollable::-webkit-scrollbar-track {
+      background: hsl(var(--muted));
+      border-radius: 10px;
+    }
+
+    .scrollable::-webkit-scrollbar-thumb {
+      background: hsl(var(--border));
+      border-radius: 10px;
+    }
+
+    .scrollable::-webkit-scrollbar-thumb:hover {
+      background: hsl(var(--muted-foreground) / 0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-width="2"/>
+          <path d="M8 12H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M12 8V16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      Overflow Detector
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button id="checkBtn">Check Overflow</button>
+    <button id="clearBtn">Clear Highlights</button>
+  </div>
+
+  <div class="scrollable" id="overflowList">
+    <div class="no-results">Click "Check Overflow" to scan the page</div>
+  </div>
+
+  <div class="footer">
+    <div>Detects elements extending outside the viewport</div>
+    <div class="footer-links">
+      <a href="https://yourwebsite.com/privacy.html" class="footer-link" target="_blank">Privacy Policy</a>
+      <a href="https://yourwebsite.com/terms.html" class="footer-link" target="_blank">Terms of Service</a>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
